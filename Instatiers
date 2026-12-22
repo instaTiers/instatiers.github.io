@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaTiers — Minecraft PvP Rankings</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-2: #1a2130;
+      --panel-3: #222b3d;
+      --border: #263044;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --namemc: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Navigation */
+    nav {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.35rem; letter-spacing: 0.5px; cursor: pointer; }
+    .brand span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-box, .region-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-box:focus, .region-select:focus { border-color: var(--accent); }
+    .info-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .info-btn:hover { border-color: var(--accent); }
+    .discord-btn {
+      background: #5865F2;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Gamemode Tabs */
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 18px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab:hover { color: var(--text); border-color: #3e4e6c; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Overall Table */
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 880px; }
+    th {
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr.player-row { cursor: pointer; transition: 0.12s; }
+    tr.player-row:hover td { background: rgba(59, 130, 246, 0.06); }
+    tr:last-child td { border-bottom: none; }
+
+    .rank-num { font-weight: 900; font-size: 1.08rem; width: 58px; text-align: center; }
+    .rank-1 { color: #ffd700; }
+    .rank-2 { color: #d0d7de; }
+    .rank-3 { color: #e08e45; }
+
+    .player-cell { display: flex; align-items: center; gap: 12px; }
+    .skin-head { width: 36px; height: 36px; border-radius: 7px; background: #1f2937; flex-shrink: 0; }
+    .name-line { display: flex; align-items: center; gap: 8px; }
+    .p-name { font-weight: 800; font-size: 1rem; }
+    .namemc-mini {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 1px 6px;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+    .namemc-mini:hover { background: rgba(16, 185, 129, 0.28); }
+    .p-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.78rem; }
+
+    /* Combat Titles */
+    .title-badge { padding: 2px 8px; border-radius: 5px; font-weight: 700; }
+    .t-gm { background: rgba(255, 215, 0, 0.16); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.35); }
+    .t-master { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .t-ace { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .t-spec { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .t-cadet { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .t-novice { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .t-rookie { background: rgba(100, 116, 139, 0.16); color: #94a3b8; }
+
+    /* Regions */
+    .region {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+    .reg-NA { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .reg-EU { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .reg-AS { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .reg-SA { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .reg-AU { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .reg-ME { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
+
+    /* Tier Pills */
+    .tiers-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tier-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 54px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+    }
+    .tier-pill .mode-lbl { color: var(--muted); font-weight: 600; font-size: 0.66rem; }
+    .tier-pill .rank-lbl { font-weight: 900; font-size: 0.82rem; margin-top: 1px; }
+    .HT1, .LT1, .RHT1, .RLT1 { color: #ffd700; }
+    .HT2, .LT2, .RHT2, .RLT2 { color: #e2e8f0; }
+    .HT3, .LT3, .RHT3, .RLT3 { color: #e08e45; }
+    .HT4, .LT4 { color: #60a5fa; }
+    .HT5, .LT5 { color: #94a3b8; }
+    .retired { opacity: 0.65; border-style: dashed; }
+
+    /* Kit Tier Columns View */
+    .kit-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .tier-col {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .col-head {
+      padding: 12px;
+      text-align: center;
+      font-weight: 900;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 1rem;
+    }
+    .sub-divider {
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 5px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .col-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(38, 48, 68, 0.5);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .col-item:hover { background: rgba(59, 130, 246, 0.08); }
+    .col-left { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .col-left img { width: 24px; height: 24px; border-radius: 5px; }
+    .sub-tag { font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--panel-2); }
+
+    /* Modal Popup (Player Profile & Points Guide) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.78);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .modal-player { display: flex; align-items: center; gap: 14px; }
+    .modal-body-render { width: 54px; height: 54px; border-radius: 10px; background: var(--panel-2); }
+    .close-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .close-btn:hover { color: #fff; }
+    .namemc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--namemc);
+      color: #06281e;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .modal-tier-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .pts-table { width: 100%; font-size: 0.84rem; margin-top: 10px; }
+    .pts-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+
+    @media (max-width: 960px) {
+      .kit-grid { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand" onclick="setTab('Overall')">⚡ <span>INSTA</span>TIERS</div>
+    <div class="nav-right">
+      <input class="search-box" id="searchInput" type="text" placeholder="Search IGN..." oninput="render()" />
+      <select class="region-select" id="regionFilter" onchange="render()">
+        <option value="ALL">All Regions</option>
+        <option value="NA">NA (North America)</option>
+        <option value="EU">EU (Europe)</option>
+        <option value="AS">AS (Asia)</option>
+        <option value="SA">SA (South America)</option>
+        <option value="AU">AU (Oceania)</option>
+        <option value="ME">ME (Middle East)</option>
+      </select>
+      <button class="info-btn" onclick="openPointsModal()">Titles & Points</button>
+      <a class="discord-btn" href="https://discord.gg" target="_blank">Discord</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="tabs" id="tabs"></div>
+    <div id="content"></div>
+  </div>
+
+  <!-- Player Profile / Info Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    const MODES = ["Overall", "Vanilla", "UHC", "Pot", "NethPot", "SMP", "Sword", "Axe", "Mace", "Spear"];
+
+    // Official MCTiers Point Values
+    const POINTS = {
+      HT1: 60, RHT1: 60,
+      LT1: 45, RLT1: 45,
+      HT2: 30, RHT2: 30,
+      LT2: 20, RLT2: 20,
+      HT3: 10, RHT3: 10,
+      LT3: 6,  RLT3: 6,
+      HT4: 4,
+      LT4: 3,
+      HT5: 2,
+      LT5: 1
+    };
+
+    // PLAYER DATABASE — Edit or add players here
+    // Optional: add peak: { UHC: "HT2" } if a player peaked higher than their current tier
+    const PLAYERS = [
+      {
+        name: "ItzRealMe",
+        region: "NA",
+        tiers: { Vanilla: "HT3", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "HT1", Sword: "LT2", Axe: "LT2", Mace: "LT2" },
+        peak:  { Vanilla: "HT2", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "HT1", Sword: "HT1", Axe: "LT2", Mace: "LT2" }
+      },
+      {
+        name: "coldified",
+        region: "EU",
+        tiers: { Vanilla: "LT3", UHC: "HT1", Pot: "HT1", NethPot: "LT1", SMP: "LT1", Sword: "LT1", Axe: "LT1", Mace: "LT2" },
+        peak:  { Vanilla: "HT2", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "LT1", Sword: "HT1", Axe: "LT1", Mace: "LT2" }
+      },
+      {
+        name: "Swight",
+        region: "NA",
+        tiers: { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "LT2" },
+        peak:  { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "LT2" }
+      },
+      {
+        name: "qlqs",
+        region: "NA",
+        tiers: { UHC: "LT3", Mace: "HT4", Spear: "LT4", Sword: "LT4", SMP: "HT5", Pot: "LT5" },
+        peak:  { UHC: "LT3", Mace: "HT4", Spear: "LT4", Sword: "LT4", SMP: "HT5", Pot: "LT5" }
+      }
+    ];
+
+    let activeTab = "Overall";
+
+    function getTierPoints(t) {
+      if (!t) return 0;
+      if (POINTS[t] !== undefined) return POINTS[t];
+      return 0;
+    }
+
+    function calcTotalPoints(p) {
+      return Object.values(p.tiers).reduce((sum, t) => sum + getTierPoints(t), 0);
+    }
+
+    function getCombatTitle(pts) {
+      if (pts >= 400) return { label: "Combat Grandmaster", cls: "t-gm" };
+      if (pts >= 250) return { label: "Combat Master", cls: "t-master" };
+      if (pts >= 100) return { label: "Combat Ace", cls: "t-ace" };
+      if (pts >= 50)  return { label: "Combat Specialist", cls: "t-spec" };
+      if (pts >= 20)  return { label: "Combat Cadet", cls: "t-cadet" };
+      if (pts >= 10)  return { label: "Combat Novice", cls: "t-novice" };
+      return { label: "Rookie", cls: "t-rookie" };
+    }
+
+    function getRankedAll() {
+      const sorted = PLAYERS
+        .map(p => ({ ...p, points: calcTotalPoints(p) }))
+        .sort((a, b) => b.points - a.points);
+      let lastPts = null, lastRank = 0;
+      return sorted.map((p, idx) => {
+        const rank = p.points === lastPts ? lastRank : idx + 1;
+        lastPts = p.points;
+        lastRank = rank;
+        return { ...p, overallRank: rank };
+      });
+    }
+
+    function getFilteredPlayers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const reg = document.getElementById("regionFilter").value;
+      return getRankedAll().filter(p => {
+        const matchName = p.name.toLowerCase().includes(q);
+        const matchReg = reg === "ALL" || p.region === reg;
+        return matchName && matchReg;
+      });
+    }
+
+    function nameMcUrl(username) {
+      return `https://namemc.com{encodeURIComponent(username)}`;
+    }
+
+    function renderTabs() {
+      document.getElementById("tabs").innerHTML = MODES.map(m =>
+        `<button class="tab ${m === activeTab ? "active" : ""}" onclick="setTab('${m}')">${m}</button>`
+      ).join("");
+    }
+
+    function setTab(m) {
+      activeTab = m;
+      renderTabs();
+      render();
+    }
+
+    function render() {
+      const content = document.getElementById("content");
+      const list = getFilteredPlayers();
+
+      if (activeTab === "Overall") {
+        const rows = list.map(p => {
+          const title = getCombatTitle(p.points);
+          const rankCls = p.overallRank <= 3 ? `rank-${p.overallRank}` : "";
+
+          const badges = MODES.slice(1).map(m => {
+            const t = p.tiers[m];
+            if (!t) return "";
+            const isRet = t.startsWith("R");
+            return `<div class="tier-pill ${isRet ? "retired" : ""}">
+              <span class="mode-lbl">${m}</span>
+              <span class="rank-lbl ${t}">${t}</span>
+            </div>`;
+          }).join("");
+
+          return `<tr class="player-row" onclick="openPlayerModal('${p.name}')">
+            <td class="rank-num ${rankCls}">#${p.overallRank}</td>
+            <td>
+              <div class="player-cell">
+                <img class="skin-head" src="https://mc-heads.net{encodeURIComponent(p.name)}/44" alt="${p.name}" />
+                <div>
+                  <div class="name-line">
+                    <span class="p-name">${p.name}</span>
+                    <a class="namemc-mini" href="${nameMcUrl(p.name)}" target="_blank" onclick="event.stopPropagation()">NameMC ↗</a>
+                  </div>
+                  <div class="p-meta">
+                    <span class="title-badge ${title.cls}">${title.label}</span>
+                    <span style="color:var(--muted)">(${p.points} pts)</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td><span class="region reg-${p.region}">${p.region}</span></td>
+            <td><div class="tiers-row">${badges || '<span style="color:var(--muted)">Unranked</span>'}</div></td>
+          </tr>`;
+        }).join("");
+
+        content.innerHTML = `<div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center">Rank</th>
+                <th>Player</th>
+                <th>Region</th>
+                <th>Tiers</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">No players found.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+      } else {
+        // MCTiers Kit View: Tier 1 to Tier 5 split into High Tier (HT) and Low Tier (LT)
+        const cols = [1, 2, 3, 4, 5].map(tierNum => {
+          const inTier = list.filter(p => p.tiers[activeTab] && p.tiers[activeTab].endsWith(String(tierNum)));
+          const highPlayers = inTier.filter(p => p.tiers[activeTab].includes("HT"));
+          const lowPlayers  = inTier.filter(p => p.tiers[activeTab].includes("LT"));
+
+          const renderSubGroup = (label, arr) => {
+            if (!arr.length) return "";
+            const rows = arr.map(p => {
+              const t = p.tiers[activeTab];
+              return `<div class="col-item" onclick="openPlayerModal('${p.name}')">
+                <div class="col-left">
+                  <img src="https://mc-heads.net{encodeURIComponent(p.name)}/32" alt="${p.name}" />
+                  <span>${p.name}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="region reg-${p.region}">${p.region}</span>
+                  <span class="sub-tag ${t}">${t}</span>
+                </div>
+              </div>`;
+            }).join("");
+            return `<div class="sub-divider">${label}</div>${rows}`;
+          };
+
+          const body = (renderSubGroup(`High Tier ${tierNum}`, highPlayers) + renderSubGroup(`Low Tier ${tierNum}`, lowPlayers))
+            || `<div class="col-item" style="color:var(--muted);justify-content:center;cursor:default;">Empty</div>`;
+
+          return `<div class="tier-col">
+            <div class="col-head HT${tierNum}">Tier ${tierNum}</div>
+            ${body}
+          </div>`;
+        }).join("");
+
+        content.innerHTML = `<div class="kit-grid">${cols}</div>`;
+      }
+    }
+
+    function openPlayerModal(playerName) {
+      const p = getRankedAll().find(x => x.name === playerName);
+      if (!p) return;
+      const title = getCombatTitle(p.points);
+
+      const modeBoxes = MODES.slice(1).map(m => {
+        const cur = p.tiers[m] || "—";
+        const pk = (p.peak && p.peak[m]) ? p.peak[m] : cur;
+        return `<div class="modal-tier-box">
+          <div>
+            <div style="color:var(--muted);font-size:0.72rem;font-weight:700;">${m}</div>
+            <div style="font-size:0.68rem;color:var(--muted);">Peak: <strong class="${pk}">${pk}</strong></div>
+          </div>
+          <span class="sub-tag ${cur}" style="font-size:0.84rem;">${cur}</span>
+        </div>`;
+      }).join("");
+
+      document.getElementById("modalCard").innerHTML = `
+        <div class="modal-top">
+          <div class="modal-player">
+            <img class="modal-body-render" src="https://mc-heads.net{encodeURIComponent(p.name)}/80" alt="${p.name}" />
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h2 style="font-size:1.35rem;">${p.name}</h2>
+                <span class="region reg-${p.region}">${p.region}</span>
+              </div>
+              <div class="p-meta" style="margin-top:6px;">
+                <span class="title-badge ${title.cls}">${title.label}</span>
+                <span style="color:var(--muted);font-weight:700;">#${p.overallRank} Overall • ${p.points} pts</span>
+              </div>
+              <a class="namemc-btn" href="${nameMcUrl(p.name)}" target="_blank">View Skin & History on NameMC ↗</a>
+            </div>
+          </div>
+          <button class="close-btn" onclick="forceCloseModal()">✕</button>
+        </div>
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);font-weight:800;">Gamemode Tiers</div>
+        <div class="modal-grid">${modeBoxes}</div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openPointsModal() {
+      document.getElementById("modalCard").innerHTML = `
+        <div class="modal-top">
+          <h2>MCTiers Points & Titles System</h2>
+          <button class="close-btn" onclick="forceCloseModal()">✕</button>
+        </div>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">
+          Overall rank is determined by total points earned across all active and retired gamemodes.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <strong style="font-size:0.85rem;">Tier Points</strong>
+            <table class="pts-table">
+              <tr><td class="HT1">HT1 / LT1</td><td>60 pts / 45 pts</td></tr>
+              <tr><td class="HT2">HT2 / LT2</td><td>30 pts / 20 pts</td></tr>
+              <tr><td class="HT3">HT3 / LT3</td><td>10 pts / 6 pts</td></tr>
+              <tr><td class="HT4">HT4 / LT4</td><td>4 pts / 3 pts</td></tr>
+              <tr><td class="HT5">HT5 / LT5</td><td>2 pts / 1 pt</td></tr>
+            </table>
+          </div>
+          <div>
+            <strong style="font-size:0.85rem;">Combat Titles</strong>
+            <table class="pts-table">
+              <tr><td><span class="title-badge t-gm">Combat Grandmaster</span></td><td>400+ pts</td></tr>
+              <tr><td><span class="title-badge t-master">Combat Master</span></td><td>250+ pts</td></tr>
+              <tr><td><span class="title-badge t-ace">Combat Ace</span></td><td>100+ pts</td></tr>
+              <tr><td><span class="title-badge t-spec">Combat Specialist</span></td><td>50+ pts</td></tr>
+              <tr><td><span class="title-badge t-cadet">Combat Cadet</span></td><td>20+ pts</td></tr>
+              <tr><td><span class="title-badge t-novice">Combat Novice</span></td><td>10+ pts</td></tr>
+              <tr><td><span class="title-badge t-rookie">Rookie</span></td><td>&lt;10 pts</td></tr>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "modalBackdrop") forceCloseModal();
+    }
+    function forceCloseModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    renderTabs();
+    render();
+  </script>
+</body>
+</html>
