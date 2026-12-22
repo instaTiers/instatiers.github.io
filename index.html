@@ -36,13 +36,14 @@
     .status-pill {
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(59, 130, 246, 0.14);
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.35);
     }
     .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-wrap { display: flex; align-items: center; gap: 6px; }
     .search-box, .region-select {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -52,7 +53,18 @@
       font-size: 0.9rem;
       outline: none;
     }
+    .search-box { min-width: 230px; }
     .search-box:focus, .region-select:focus { border-color: var(--accent); }
+    .search-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
     .info-btn {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -301,10 +313,13 @@
   <nav>
     <div style="display:flex;align-items:center;gap:10px;">
       <div class="brand" onclick="setTab('Overall')">⚡ <span>INSTA</span>TIERS</div>
-      <span class="status-pill" id="syncStatus">Syncing MCTiers Top 100...</span>
+      <span class="status-pill" id="syncStatus">Syncing MCTiers...</span>
     </div>
     <div class="nav-right">
-      <input class="search-box" id="searchInput" type="text" placeholder="Search IGN..." oninput="render()" />
+      <div class="search-wrap">
+        <input class="search-box" id="searchInput" type="text" placeholder="Search any IGN (e.g. mzrio)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') runInstantSearch()" />
+        <button class="search-btn" onclick="runInstantSearch()">Search</button>
+      </div>
       <select class="region-select" id="regionFilter" onchange="render()">
         <option value="ALL">All Regions</option>
         <option value="NA">NA (North America)</option>
@@ -329,6 +344,7 @@
   </div>
 
   <script>
+    const API_BASE = ["https:", "", "mctiers.net", "api", "v2"].join("/");
     const MODES = ["Overall", "Vanilla", "UHC", "Pot", "NethPot", "SMP", "Sword", "Axe", "Mace", "Spear"];
     const SLUG_TO_MODE = {
       vanilla: "Vanilla",
@@ -367,17 +383,17 @@
       LT5: 1
     };
 
-    // YOUR CUSTOM INSTATIERS PLAYERS (Always included & overrides duplicate IGNs)
+    // YOUR CUSTOM INSTATIERS OVERRIDES
     const CUSTOM_PLAYERS = [
       {
         name: "mariouh",
         region: "NA",
+        isCustom: true,
         tiers: { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" },
         peak:  { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" }
       }
     ];
 
-    // Built-in Top MCTiers fallback if live API is rate-limited or offline
     const FALLBACK_PLAYERS = [
       {
         name: "ItzRealMe",
@@ -396,42 +412,41 @@
         region: "NA",
         tiers: { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "LT2" },
         peak:  { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "LT2" }
-      },
-      {
-        name: "janekv",
-        region: "EU",
-        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "LT1", NethPot: "HT1", SMP: "LT1", Sword: "LT1", Axe: "LT2", Mace: "LT2" },
-        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "LT1", NethPot: "HT1", SMP: "LT1", Sword: "LT1", Axe: "LT2", Mace: "LT2" }
-      },
-      {
-        name: "Kylaz",
-        region: "EU",
-        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "HT1", Axe: "LT1", Mace: "LT2" },
-        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "HT1", Axe: "LT1", Mace: "LT2" }
-      },
-      {
-        name: "BlvckWlf",
-        region: "NA",
-        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "LT2", NethPot: "LT1", SMP: "HT2", Sword: "LT2", Axe: "HT1", Mace: "LT2" },
-        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "LT2", NethPot: "LT1", SMP: "HT2", Sword: "LT2", Axe: "HT1", Mace: "LT2" }
-      },
-      {
-        name: "Lurrn",
-        region: "NA",
-        tiers: { Vanilla: "LT1", UHC: "LT2", Pot: "LT2", NethPot: "LT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "HT1" },
-        peak:  { Vanilla: "LT1", UHC: "LT2", Pot: "LT2", NethPot: "LT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "HT1" }
-      },
-      {
-        name: "Marlowww",
-        region: "NA",
-        tiers: { Vanilla: "RHT1", UHC: "RHT1", Pot: "RHT1", NethPot: "RHT1", SMP: "RHT1", Sword: "RHT1", Axe: "RHT1", Mace: "RHT1" },
-        peak:  { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "HT1", Sword: "HT1", Axe: "HT1", Mace: "HT1" }
       }
     ];
 
-    let PLAYERS = [...CUSTOM_PLAYERS, ...FALLBACK_PLAYERS];
+    const PLAYER_MAP = new Map();
+    const FULL_PROFILE_FETCHED = new Set();
     let activeTab = "Overall";
-    const activeKitCache = {};
+    let searchTimer = null;
+
+    function upsertPlayer(p) {
+      if (!p || !p.name) return;
+      const key = p.name.toLowerCase();
+      const existing = PLAYER_MAP.get(key);
+      if (existing && existing.isCustom && !p.isCustom) return;
+
+      if (!existing) {
+        PLAYER_MAP.set(key, {
+          uuid: p.uuid || null,
+          name: p.name,
+          region: p.region || "NA",
+          apiPoints: typeof p.apiPoints === "number" ? p.apiPoints : null,
+          isCustom: !!p.isCustom,
+          tiers: { ...(p.tiers || {}) },
+          peak: { ...(p.peak || {}) }
+        });
+      } else {
+        if (p.uuid) existing.uuid = p.uuid;
+        if (p.region) existing.region = p.region;
+        if (typeof p.apiPoints === "number") existing.apiPoints = p.apiPoints;
+        existing.tiers = { ...existing.tiers, ...(p.tiers || {}) };
+        existing.peak = { ...existing.peak, ...(p.peak || {}) };
+      }
+    }
+
+    CUSTOM_PLAYERS.forEach(upsertPlayer);
+    FALLBACK_PLAYERS.forEach(upsertPlayer);
 
     function formatApiTier(entry) {
       if (!entry || !entry.tier) return null;
@@ -447,98 +462,164 @@
       return (p === 0 ? "HT" : "LT") + t;
     }
 
-    function normalizeApiPlayer(raw) {
+    function parseRankingsObject(rankingsObj) {
       const tiers = {};
       const peak = {};
-      if (raw.rankings) {
-        for (const [slug, obj] of Object.entries(raw.rankings)) {
-          const modeName = SLUG_TO_MODE[slug.toLowerCase()];
-          if (!modeName) continue;
-          const cur = formatApiTier(obj);
-          const pk = formatApiPeak(obj);
-          if (cur) tiers[modeName] = cur;
-          if (pk) peak[modeName] = pk;
-        }
+      if (!rankingsObj || typeof rankingsObj !== "object") return { tiers, peak };
+      for (const [slug, obj] of Object.entries(rankingsObj)) {
+        const modeName = SLUG_TO_MODE[slug.toLowerCase()];
+        if (!modeName) continue;
+        const cur = formatApiTier(obj);
+        const pk = formatApiPeak(obj);
+        if (cur) tiers[modeName] = cur;
+        if (pk) peak[modeName] = pk;
       }
-      return {
-        uuid: raw.uuid || null,
-        name: raw.name,
-        region: raw.region || "NA",
-        apiPoints: typeof raw.points === "number" ? raw.points : null,
-        tiers,
-        peak
-      };
+      return { tiers, peak };
     }
 
-    function mergeWithCustom(apiList) {
-      const customMap = new Map(CUSTOM_PLAYERS.map(p => [p.name.toLowerCase(), p]));
-      const merged = [...CUSTOM_PLAYERS];
-      for (const p of apiList) {
-        if (!customMap.has(p.name.toLowerCase())) {
-          merged.push(p);
-        }
-      }
-      return merged;
-    }
+    // Fetch BOTH /profile/by-name/{name} AND /profile/{uuid}/rankings so EVERY gamemode appears
+    async function fetchFullPlayerEverything(ign) {
+      const clean = ign.trim();
+      if (!clean) return null;
+      const key = clean.toLowerCase();
+      if (PLAYER_MAP.has(key) && PLAYER_MAP.get(key).isCustom) return PLAYER_MAP.get(key);
+      if (FULL_PROFILE_FETCHED.has(key) && PLAYER_MAP.has(key)) return PLAYER_MAP.get(key);
 
-    // Fetch live Top 100 from MCTiers v2 API (2 pages of 50)
-    async function loadTop100FromMCTiers() {
-      const badge = document.getElementById("syncStatus");
       try {
-        const base = ["https:", "", "mctiers.net", "api", "v2", "mode", "overall"].join("/");
-        const [r1, r2] = await Promise.all([
-          fetch(base + "?count=50&from=0"),
-          fetch(base + "?count=50&from=50")
-        ]);
-        if (!r1.ok) throw new Error("API error");
-        const d1 = await r1.json();
-        const d2 = r2.ok ? await r2.json() : [];
-        const combined = [...(Array.isArray(d1) ? d1 : []), ...(Array.isArray(d2) ? d2 : [])];
-        if (combined.length > 0) {
-          PLAYERS = mergeWithCustom(combined.map(normalizeApiPlayer));
-          badge.textContent = "Live MCTiers Top " + combined.length + " + Custom";
-          badge.style.color = "#6ee7b7";
-          badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
-          render();
-          return;
-        }
-      } catch (e) {
-        // Fallback already loaded
-      }
-      badge.textContent = "Offline Roster (" + PLAYERS.length + " Players)";
-    }
+        const profileRes = await fetch(API_BASE + "/profile/by-name/" + encodeURIComponent(clean));
+        if (!profileRes.ok) return null;
+        const profile = await profileRes.json();
+        if (!profile || !profile.name) return null;
 
-    // Fetch active top players for a specific gamemode (excludes retired tiers automatically)
-    async function loadActiveModeLeaderboard(modeName) {
-      if (activeKitCache[modeName]) return;
-      const slug = MODE_TO_SLUG[modeName];
-      if (!slug) return;
-      try {
-        const url = ["https:", "", "mctiers.net", "api", "v2", "mode", slug].join("/") + "?count=25&from=0";
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const data = await res.json();
-        // v2 /mode/{gamemode} returns object keyed by tier "1".."5" of active (non-retired) players
-        const list = [];
-        for (const [tierKey, arr] of Object.entries(data || {})) {
-          if (!Array.isArray(arr)) continue;
-          for (const item of arr) {
-            if (item.retired) continue;
-            const code = (item.pos === 0 ? "HT" : "LT") + tierKey;
-            list.push({
-              uuid: item.uuid || null,
-              name: item.name,
-              region: item.region || "NA",
-              tiers: { [modeName]: code },
-              peak: { [modeName]: code }
-            });
+        let { tiers, peak } = parseRankingsObject(profile.rankings);
+
+        // Also fetch /profile/{uuid}/rankings in case by-name omits rankings
+        if (profile.uuid && Object.keys(tiers).length === 0) {
+          const rankRes = await fetch(API_BASE + "/profile/" + encodeURIComponent(profile.uuid) + "/rankings");
+          if (rankRes.ok) {
+            const rankData = await rankRes.json();
+            const parsed = parseRankingsObject(rankData.rankings || rankData);
+            tiers = { ...tiers, ...parsed.tiers };
+            peak = { ...peak, ...parsed.peak };
           }
         }
-        if (list.length > 0) {
-          activeKitCache[modeName] = list;
-          if (activeTab === modeName) render();
+
+        const fullPlayer = {
+          uuid: profile.uuid || null,
+          name: profile.name,
+          region: profile.region || "NA",
+          apiPoints: typeof profile.points === "number" ? profile.points : null,
+          tiers,
+          peak
+        };
+        upsertPlayer(fullPlayer);
+        FULL_PROFILE_FETCHED.add(key);
+        FULL_PROFILE_FETCHED.add(profile.name.toLowerCase());
+        return PLAYER_MAP.get(profile.name.toLowerCase());
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Fast background batch enrichment so players discovered in kit tabs get all their other tiers
+    async function enrichBatch(names) {
+      const unique = [...new Set(names.map(n => n.trim()))].filter(n => {
+        const k = n.toLowerCase();
+        const p = PLAYER_MAP.get(k);
+        return p && !p.isCustom && !FULL_PROFILE_FETCHED.has(k);
+      }).slice(0, 35);
+
+      for (let i = 0; i < unique.length; i += 8) {
+        const chunk = unique.slice(i, i + 8);
+        await Promise.all(chunk.map(n => fetchFullPlayerEverything(n)));
+        render();
+      }
+    }
+
+    async function syncMCTiersFast() {
+      const badge = document.getElementById("syncStatus");
+      try {
+        const overallUrl = API_BASE + "/mode/overall";
+        const modePromises = MODES.slice(1).map(m => {
+          const slug = MODE_TO_SLUG[m];
+          const url = API_BASE + "/mode/" + slug + "?count=20&from=0";
+          return fetch(url).then(r => r.ok ? r.json() : null).then(data => ({ modeName: m, data })).catch(() => null);
+        });
+
+        const [r1, r2, ...modeResults] = await Promise.all([
+          fetch(overallUrl + "?count=50&from=0").then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch(overallUrl + "?count=50&from=50").then(r => r.ok ? r.json() : []).catch(() => []),
+          ...modePromises
+        ]);
+
+        const overallList = [...(Array.isArray(r1) ? r1 : []), ...(Array.isArray(r2) ? r2 : [])];
+        for (const raw of overallList) {
+          const { tiers, peak } = parseRankingsObject(raw.rankings);
+          upsertPlayer({
+            uuid: raw.uuid || null,
+            name: raw.name,
+            region: raw.region || "NA",
+            apiPoints: typeof raw.points === "number" ? raw.points : null,
+            tiers,
+            peak
+          });
+          if (Object.keys(tiers).length > 1) {
+            FULL_PROFILE_FETCHED.add(raw.name.toLowerCase());
+          }
         }
-      } catch (e) {}
+
+        const toEnrich = [];
+        for (const item of modeResults) {
+          if (!item || !item.data) continue;
+          const { modeName, data } = item;
+          for (const [tierKey, arr] of Object.entries(data)) {
+            if (!Array.isArray(arr)) continue;
+            for (const entry of arr) {
+              if (entry.retired) continue;
+              const code = (entry.pos === 0 ? "HT" : "LT") + tierKey;
+              upsertPlayer({
+                uuid: entry.uuid || null,
+                name: entry.name,
+                region: entry.region || "NA",
+                tiers: { [modeName]: code },
+                peak: { [modeName]: code }
+              });
+              toEnrich.push(entry.name);
+            }
+          }
+        }
+
+        badge.textContent = "Live Sync (" + PLAYER_MAP.size + " Players)";
+        badge.style.color = "#6ee7b7";
+        badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+        render();
+
+        enrichBatch(toEnrich);
+      } catch (e) {
+        badge.textContent = "Offline Roster (" + PLAYER_MAP.size + " Players)";
+      }
+    }
+
+    function handleSearchInput() {
+      render();
+      const q = document.getElementById("searchInput").value.trim();
+      clearTimeout(searchTimer);
+      if (q.length >= 2 && q.length <= 16 && /^[a-zA-Z0-9_]+$/.test(q)) {
+        searchTimer = setTimeout(() => runInstantSearch(false), 160);
+      }
+    }
+
+    async function runInstantSearch(openModalIfFound = true) {
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return;
+      const badge = document.getElementById("syncStatus");
+      badge.textContent = "Searching " + q + "...";
+      const player = await fetchFullPlayerEverything(q);
+      badge.textContent = "Live Sync (" + PLAYER_MAP.size + " Players)";
+      render();
+      if (player && openModalIfFound) {
+        openPlayerModal(player.name);
+      }
     }
 
     function getTierPoints(t) {
@@ -547,8 +628,9 @@
     }
 
     function calcTotalPoints(p) {
-      if (typeof p.apiPoints === "number" && p.apiPoints > 0) return p.apiPoints;
-      return Object.values(p.tiers).reduce((sum, t) => sum + getTierPoints(t), 0);
+      const computed = Object.values(p.tiers).reduce((sum, t) => sum + getTierPoints(t), 0);
+      if (typeof p.apiPoints === "number" && p.apiPoints > computed) return p.apiPoints;
+      return computed;
     }
 
     function getCombatTitle(pts) {
@@ -562,7 +644,7 @@
     }
 
     function getRankedAll() {
-      const sorted = PLAYERS
+      const sorted = Array.from(PLAYER_MAP.values())
         .map(p => ({ ...p, points: calcTotalPoints(p) }))
         .sort((a, b) => b.points - a.points);
       let lastPts = null, lastRank = 0;
@@ -615,15 +697,15 @@
     function setTab(m) {
       activeTab = m;
       renderTabs();
-      if (m !== "Overall") loadActiveModeLeaderboard(m);
       render();
     }
 
     function render() {
       const content = document.getElementById("content");
+      const allRanked = getRankedAll();
+      const list = getFilteredPlayers(allRanked);
 
       if (activeTab === "Overall") {
-        const list = getFilteredPlayers(getRankedAll());
         const rows = list.map(p => {
           const title = getCombatTitle(p.points);
           const rankCls = p.overallRank <= 3 ? `rank-${p.overallRank}` : "";
@@ -656,7 +738,7 @@
               </div>
             </td>
             <td><span class="region reg-${p.region}">${p.region}</span></td>
-            <td><div class="tiers-row">${badges || '<span style="color:var(--muted)">Unranked</span>'}</div></td>
+            <td><div class="tiers-row">${badges || '<span style="color:var(--muted)">Loading tiers...</span>'}</div></td>
           </tr>`;
         }).join("");
 
@@ -670,30 +752,11 @@
                 <th>Tiers</th>
               </tr>
             </thead>
-            <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">No players found.</td></tr>'}</tbody>
+            <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">No cached match yet — press Enter or click Search to look up any MCTiers player live.</td></tr>'}</tbody>
           </table>
         </div>`;
       } else {
-        // Combine live active mode leaderboard + overall players, strictly EXCLUDING retired tiers (RHT/RLT)
-        const cachedModeList = activeKitCache[activeTab] || [];
-        const mergedPool = new Map();
-        for (const p of PLAYERS) mergedPool.set(p.name.toLowerCase(), p);
-        for (const p of cachedModeList) {
-          const key = p.name.toLowerCase();
-          if (!mergedPool.has(key)) {
-            mergedPool.set(key, p);
-          } else {
-            const existing = mergedPool.get(key);
-            if (!existing.tiers[activeTab]) {
-              existing.tiers[activeTab] = p.tiers[activeTab];
-            }
-          }
-        }
-
-        const list = getFilteredPlayers(Array.from(mergedPool.values()));
-
         const cols = [1, 2, 3, 4, 5].map(tierNum => {
-          // Only include players whose tier in this mode is ACTIVE (does NOT start with "R")
           const inTier = list.filter(p => {
             const t = p.tiers[activeTab];
             return t && !t.startsWith("R") && t.endsWith(String(tierNum));
@@ -732,15 +795,17 @@
       }
     }
 
-    function openPlayerModal(playerName) {
+    async function openPlayerModal(playerName) {
       let p = getRankedAll().find(x => x.name.toLowerCase() === playerName.toLowerCase());
-      if (!p && activeKitCache[activeTab]) {
-        const found = activeKitCache[activeTab].find(x => x.name.toLowerCase() === playerName.toLowerCase());
-        if (found) p = { ...found, points: calcTotalPoints(found), overallRank: "—" };
-      }
       if (!p) return;
-      const title = getCombatTitle(p.points);
 
+      if (!p.isCustom && !FULL_PROFILE_FETCHED.has(p.name.toLowerCase())) {
+        await fetchFullPlayerEverything(p.name);
+        p = getRankedAll().find(x => x.name.toLowerCase() === playerName.toLowerCase()) || p;
+        render();
+      }
+
+      const title = getCombatTitle(p.points);
       const modeBoxes = MODES.slice(1).map(m => {
         const cur = p.tiers[m] || "—";
         const pk = (p.peak && p.peak[m]) ? p.peak[m] : cur.replace(/^R/, "");
@@ -823,7 +888,7 @@
 
     renderTabs();
     render();
-    loadTop100FromMCTiers();
+    syncMCTiersFast();
   </script>
 </body>
 </html>
