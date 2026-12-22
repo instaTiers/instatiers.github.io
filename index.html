@@ -53,7 +53,7 @@
       font-size: 0.9rem;
       outline: none;
     }
-    .search-box { min-width: 230px; }
+    .search-box { min-width: 240px; }
     .search-box:focus, .region-select:focus { border-color: var(--accent); }
     .search-btn {
       background: var(--accent);
@@ -86,7 +86,7 @@
       font-size: 0.9rem;
     }
 
-    .container { max-width: 1320px; margin: 20px auto; padding: 0 18px; }
+    .container { max-width: 1340px; margin: 20px auto; padding: 0 18px; }
     .tabs {
       display: flex;
       gap: 8px;
@@ -115,7 +115,7 @@
       border-radius: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
     th {
       text-align: left;
       padding: 13px 16px;
@@ -131,7 +131,7 @@
     tr.player-row:hover td { background: rgba(59, 130, 246, 0.06); }
     tr:last-child td { border-bottom: none; }
 
-    .rank-num { font-weight: 900; font-size: 1.08rem; width: 58px; text-align: center; }
+    .rank-num { font-weight: 900; font-size: 1.08rem; width: 64px; text-align: center; }
     .rank-1 { color: #ffd700; }
     .rank-2 { color: #d0d7de; }
     .rank-3 { color: #e08e45; }
@@ -151,7 +151,7 @@
       text-decoration: none;
     }
     .namemc-mini:hover { background: rgba(16, 185, 129, 0.28); }
-    .p-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.78rem; }
+    .p-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.78rem; flex-wrap: wrap; }
 
     .title-badge { padding: 2px 8px; border-radius: 5px; font-weight: 700; }
     .t-gm { background: rgba(255, 215, 0, 0.16); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.35); }
@@ -236,6 +236,18 @@
     .col-left img { width: 26px; height: 26px; border-radius: 5px; image-rendering: pixelated; }
     .sub-tag { font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--panel-2); }
 
+    .load-more-wrap { display: flex; justify-content: center; gap: 12px; padding: 18px; flex-wrap: wrap; }
+    .load-more-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .load-more-btn:hover { border-color: var(--accent); }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -251,14 +263,16 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      max-width: 580px;
+      max-width: 640px;
       width: 100%;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      max-height: 90vh;
+      overflow-y: auto;
     }
     .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
     .modal-player { display: flex; align-items: center; gap: 16px; }
-    .modal-body-render { width: 72px; height: 140px; object-fit: contain; background: var(--panel-2); border-radius: 10px; padding: 6px; }
+    .modal-body-render { width: 76px; height: 148px; object-fit: contain; background: var(--panel-2); border-radius: 10px; padding: 6px; }
     .close-btn {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -270,6 +284,7 @@
       cursor: pointer;
     }
     .close-btn:hover { color: #fff; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .namemc-btn {
       display: inline-flex;
       align-items: center;
@@ -277,12 +292,22 @@
       background: var(--namemc);
       color: #06281e;
       font-weight: 900;
-      font-size: 0.85rem;
-      padding: 8px 13px;
+      font-size: 0.82rem;
+      padding: 7px 12px;
       border-radius: 8px;
       text-decoration: none;
-      margin-top: 10px;
     }
+    .uuid-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .uuid-btn:hover { border-color: var(--accent); }
     .modal-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -293,10 +318,10 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 10px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       font-size: 0.82rem;
     }
     .pts-table { width: 100%; font-size: 0.84rem; margin-top: 10px; }
@@ -317,8 +342,8 @@
     </div>
     <div class="nav-right">
       <div class="search-wrap">
-        <input class="search-box" id="searchInput" type="text" placeholder="Search any IGN (e.g. mzrio)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') runInstantSearch()" />
-        <button class="search-btn" onclick="runInstantSearch()">Search</button>
+        <input class="search-box" id="searchInput" type="text" placeholder="Search any IGN (e.g. mzrio)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') runInstantSearch(true)" />
+        <button class="search-btn" onclick="runInstantSearch(true)">Search</button>
       </div>
       <select class="region-select" id="regionFilter" onchange="render()">
         <option value="ALL">All Regions</option>
@@ -344,7 +369,12 @@
   </div>
 
   <script>
-    const API_BASE = ["https:", "", "mctiers.net", "api", "v2"].join("/");
+    const API_HOSTS = [
+      ["https:", "", "mctiers.net", "api", "v2"].join("/"),
+      ["https:", "", "mctiers.com", "api", "v2"].join("/")
+    ];
+    const CACHE_KEY = "instatiers_mctiers_cache_v4";
+
     const MODES = ["Overall", "Vanilla", "UHC", "Pot", "NethPot", "SMP", "Sword", "Axe", "Mace", "Spear"];
     const SLUG_TO_MODE = {
       vanilla: "Vanilla",
@@ -352,6 +382,7 @@
       pot: "Pot",
       nethop: "NethPot",
       neth_pot: "NethPot",
+      nethpot: "NethPot",
       smp: "SMP",
       sword: "Sword",
       axe: "Axe",
@@ -419,6 +450,56 @@
     const FULL_PROFILE_FETCHED = new Set();
     let activeTab = "Overall";
     let searchTimer = null;
+    let overallOffset = 0;
+    let displayLimit = 200;
+
+    function restoreCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(p => {
+            upsertPlayer(p);
+            if (p.fullFetched) FULL_PROFILE_FETCHED.add(p.name.toLowerCase());
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveCache() {
+      try {
+        const arr = Array.from(PLAYER_MAP.values()).slice(0, 5000).map(p => ({
+          ...p,
+          fullFetched: FULL_PROFILE_FETCHED.has(p.name.toLowerCase())
+        }));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    // Direct fetch + automatic CORS proxy fallback so GitHub Pages never gets blocked
+    async function apiFetchJson(path) {
+      for (const host of API_HOSTS) {
+        const target = host + path;
+        try {
+          const res = await fetch(target);
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      // CORS proxy fallbacks for static *.github.io origins
+      const primaryUrl = API_HOSTS[0] + path;
+      const proxies = [
+        ["https:", "", "corsproxy.io", "?" + encodeURIComponent(primaryUrl)].join("/"),
+        ["https:", "", "api.allorigins.win", "raw?url=" + encodeURIComponent(primaryUrl)].join("/")
+      ];
+      for (const pUrl of proxies) {
+        try {
+          const res = await fetch(pUrl);
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      return null;
+    }
 
     function upsertPlayer(p) {
       if (!p || !p.name) return;
@@ -431,20 +512,25 @@
           uuid: p.uuid || null,
           name: p.name,
           region: p.region || "NA",
+          discord: p.discord || null,
           apiPoints: typeof p.apiPoints === "number" ? p.apiPoints : null,
           isCustom: !!p.isCustom,
           tiers: { ...(p.tiers || {}) },
-          peak: { ...(p.peak || {}) }
+          peak: { ...(p.peak || {}) },
+          attained: { ...(p.attained || {}) }
         });
       } else {
         if (p.uuid) existing.uuid = p.uuid;
         if (p.region) existing.region = p.region;
+        if (p.discord) existing.discord = p.discord;
         if (typeof p.apiPoints === "number") existing.apiPoints = p.apiPoints;
         existing.tiers = { ...existing.tiers, ...(p.tiers || {}) };
         existing.peak = { ...existing.peak, ...(p.peak || {}) };
+        existing.attained = { ...existing.attained, ...(p.attained || {}) };
       }
     }
 
+    restoreCache();
     CUSTOM_PLAYERS.forEach(upsertPlayer);
     FALLBACK_PLAYERS.forEach(upsertPlayer);
 
@@ -462,22 +548,32 @@
       return (p === 0 ? "HT" : "LT") + t;
     }
 
+    function formatAttainedDate(ts) {
+      if (!ts) return null;
+      const ms = ts < 1e12 ? ts * 1000 : ts;
+      const d = new Date(ms);
+      if (isNaN(d.getTime())) return null;
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
     function parseRankingsObject(rankingsObj) {
       const tiers = {};
       const peak = {};
-      if (!rankingsObj || typeof rankingsObj !== "object") return { tiers, peak };
+      const attained = {};
+      if (!rankingsObj || typeof rankingsObj !== "object") return { tiers, peak, attained };
       for (const [slug, obj] of Object.entries(rankingsObj)) {
         const modeName = SLUG_TO_MODE[slug.toLowerCase()];
         if (!modeName) continue;
         const cur = formatApiTier(obj);
         const pk = formatApiPeak(obj);
+        const dt = formatAttainedDate(obj.attained || obj.updated_at);
         if (cur) tiers[modeName] = cur;
         if (pk) peak[modeName] = pk;
+        if (dt) attained[modeName] = dt;
       }
-      return { tiers, peak };
+      return { tiers, peak, attained };
     }
 
-    // Fetch BOTH /profile/by-name/{name} AND /profile/{uuid}/rankings so EVERY gamemode appears
     async function fetchFullPlayerEverything(ign) {
       const clean = ign.trim();
       if (!clean) return null;
@@ -485,119 +581,143 @@
       if (PLAYER_MAP.has(key) && PLAYER_MAP.get(key).isCustom) return PLAYER_MAP.get(key);
       if (FULL_PROFILE_FETCHED.has(key) && PLAYER_MAP.has(key)) return PLAYER_MAP.get(key);
 
-      try {
-        const profileRes = await fetch(API_BASE + "/profile/by-name/" + encodeURIComponent(clean));
-        if (!profileRes.ok) return null;
-        const profile = await profileRes.json();
-        if (!profile || !profile.name) return null;
+      const profile = await apiFetchJson("/profile/by-name/" + encodeURIComponent(clean));
+      if (!profile || !profile.name) return null;
 
-        let { tiers, peak } = parseRankingsObject(profile.rankings);
+      let { tiers, peak, attained } = parseRankingsObject(profile.rankings);
 
-        // Also fetch /profile/{uuid}/rankings in case by-name omits rankings
-        if (profile.uuid && Object.keys(tiers).length === 0) {
-          const rankRes = await fetch(API_BASE + "/profile/" + encodeURIComponent(profile.uuid) + "/rankings");
-          if (rankRes.ok) {
-            const rankData = await rankRes.json();
-            const parsed = parseRankingsObject(rankData.rankings || rankData);
-            tiers = { ...tiers, ...parsed.tiers };
-            peak = { ...peak, ...parsed.peak };
-          }
+      if (profile.uuid) {
+        const rankData = await apiFetchJson("/profile/" + encodeURIComponent(profile.uuid) + "/rankings");
+        if (rankData) {
+          const parsed = parseRankingsObject(rankData.rankings || rankData);
+          tiers = { ...tiers, ...parsed.tiers };
+          peak = { ...peak, ...parsed.peak };
+          attained = { ...attained, ...parsed.attained };
         }
-
-        const fullPlayer = {
-          uuid: profile.uuid || null,
-          name: profile.name,
-          region: profile.region || "NA",
-          apiPoints: typeof profile.points === "number" ? profile.points : null,
-          tiers,
-          peak
-        };
-        upsertPlayer(fullPlayer);
-        FULL_PROFILE_FETCHED.add(key);
-        FULL_PROFILE_FETCHED.add(profile.name.toLowerCase());
-        return PLAYER_MAP.get(profile.name.toLowerCase());
-      } catch (e) {
-        return null;
       }
+
+      const discordTag = profile.discord?.username || profile.discord_tag || profile.discord || null;
+      const fullPlayer = {
+        uuid: profile.uuid || null,
+        name: profile.name,
+        region: profile.region || "NA",
+        discord: typeof discordTag === "string" ? discordTag : null,
+        apiPoints: typeof profile.points === "number" ? profile.points : null,
+        tiers,
+        peak,
+        attained
+      };
+      upsertPlayer(fullPlayer);
+      FULL_PROFILE_FETCHED.add(key);
+      FULL_PROFILE_FETCHED.add(profile.name.toLowerCase());
+      saveCache();
+      return PLAYER_MAP.get(profile.name.toLowerCase());
     }
 
-    // Fast background batch enrichment so players discovered in kit tabs get all their other tiers
     async function enrichBatch(names) {
       const unique = [...new Set(names.map(n => n.trim()))].filter(n => {
         const k = n.toLowerCase();
         const p = PLAYER_MAP.get(k);
         return p && !p.isCustom && !FULL_PROFILE_FETCHED.has(k);
-      }).slice(0, 35);
+      }).slice(0, 120);
 
-      for (let i = 0; i < unique.length; i += 8) {
-        const chunk = unique.slice(i, i + 8);
+      for (let i = 0; i < unique.length; i += 15) {
+        const chunk = unique.slice(i, i + 15);
         await Promise.all(chunk.map(n => fetchFullPlayerEverything(n)));
         render();
       }
+      saveCache();
     }
 
-    async function syncMCTiersFast() {
-      const badge = document.getElementById("syncStatus");
-      try {
-        const overallUrl = API_BASE + "/mode/overall";
-        const modePromises = MODES.slice(1).map(m => {
-          const slug = MODE_TO_SLUG[m];
-          const url = API_BASE + "/mode/" + slug + "?count=20&from=0";
-          return fetch(url).then(r => r.ok ? r.json() : null).then(data => ({ modeName: m, data })).catch(() => null);
-        });
-
-        const [r1, r2, ...modeResults] = await Promise.all([
-          fetch(overallUrl + "?count=50&from=0").then(r => r.ok ? r.json() : []).catch(() => []),
-          fetch(overallUrl + "?count=50&from=50").then(r => r.ok ? r.json() : []).catch(() => []),
-          ...modePromises
-        ]);
-
-        const overallList = [...(Array.isArray(r1) ? r1 : []), ...(Array.isArray(r2) ? r2 : [])];
-        for (const raw of overallList) {
-          const { tiers, peak } = parseRankingsObject(raw.rankings);
+    async function loadOverallPages(startFrom, pageCount) {
+      const offsets = [];
+      for (let i = 0; i < pageCount; i++) offsets.push(startFrom + i * 50);
+      const pages = await Promise.all(
+        offsets.map(off => apiFetchJson("/mode/overall?count=50&from=" + off))
+      );
+      let added = 0;
+      for (const page of pages) {
+        if (!Array.isArray(page)) continue;
+        for (const raw of page) {
+          const { tiers, peak, attained } = parseRankingsObject(raw.rankings);
           upsertPlayer({
             uuid: raw.uuid || null,
             name: raw.name,
             region: raw.region || "NA",
             apiPoints: typeof raw.points === "number" ? raw.points : null,
             tiers,
-            peak
+            peak,
+            attained
           });
           if (Object.keys(tiers).length > 1) {
             FULL_PROFILE_FETCHED.add(raw.name.toLowerCase());
           }
+          added++;
         }
+      }
+      overallOffset = Math.max(overallOffset, startFrom + pageCount * 50);
+      return added;
+    }
 
-        const toEnrich = [];
-        for (const item of modeResults) {
-          if (!item || !item.data) continue;
-          const { modeName, data } = item;
-          for (const [tierKey, arr] of Object.entries(data)) {
-            if (!Array.isArray(arr)) continue;
-            for (const entry of arr) {
-              if (entry.retired) continue;
-              const code = (entry.pos === 0 ? "HT" : "LT") + tierKey;
-              upsertPlayer({
-                uuid: entry.uuid || null,
-                name: entry.name,
-                region: entry.region || "NA",
-                tiers: { [modeName]: code },
-                peak: { [modeName]: code }
-              });
-              toEnrich.push(entry.name);
-            }
+    async function syncMCTiersFast() {
+      const badge = document.getElementById("syncStatus");
+      // Pull Top 1,000 Overall (20 pages of 50) + Top 100 per tier across all 9 kits
+      const modePromises = MODES.slice(1).map(m => {
+        const slug = MODE_TO_SLUG[m];
+        return apiFetchJson("/mode/" + slug + "?count=100&from=0").then(data => ({ modeName: m, data }));
+      });
+
+      const [overallAdded, ...modeResults] = await Promise.all([
+        loadOverallPages(0, 20),
+        ...modePromises
+      ]);
+
+      const toEnrich = [];
+      for (const item of modeResults) {
+        if (!item || !item.data) continue;
+        const { modeName, data } = item;
+        for (const [tierKey, arr] of Object.entries(data)) {
+          if (!Array.isArray(arr)) continue;
+          for (const entry of arr) {
+            if (entry.retired) continue;
+            const code = (entry.pos === 0 ? "HT" : "LT") + tierKey;
+            upsertPlayer({
+              uuid: entry.uuid || null,
+              name: entry.name,
+              region: entry.region || "NA",
+              tiers: { [modeName]: code },
+              peak: { [modeName]: code }
+            });
+            toEnrich.push(entry.name);
           }
         }
+      }
 
-        badge.textContent = "Live Sync (" + PLAYER_MAP.size + " Players)";
+      if (overallAdded > 0 || toEnrich.length > 0) {
+        badge.textContent = "Live Sync (" + PLAYER_MAP.size.toLocaleString() + " Players)";
         badge.style.color = "#6ee7b7";
         badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
-        render();
-
-        enrichBatch(toEnrich);
-      } catch (e) {
-        badge.textContent = "Offline Roster (" + PLAYER_MAP.size + " Players)";
+        saveCache();
+      } else {
+        badge.textContent = "Cached Roster (" + PLAYER_MAP.size.toLocaleString() + " Players)";
       }
+      render();
+      enrichBatch(toEnrich);
+    }
+
+    async function loadMoreOverall() {
+      const badge = document.getElementById("syncStatus");
+      badge.textContent = "Loading 500 more players...";
+      await loadOverallPages(overallOffset, 10);
+      displayLimit += 500;
+      badge.textContent = "Live Sync (" + PLAYER_MAP.size.toLocaleString() + " Players)";
+      saveCache();
+      render();
+    }
+
+    function showMoreRows() {
+      displayLimit += 250;
+      render();
     }
 
     function handleSearchInput() {
@@ -605,7 +725,7 @@
       const q = document.getElementById("searchInput").value.trim();
       clearTimeout(searchTimer);
       if (q.length >= 2 && q.length <= 16 && /^[a-zA-Z0-9_]+$/.test(q)) {
-        searchTimer = setTimeout(() => runInstantSearch(false), 160);
+        searchTimer = setTimeout(() => runInstantSearch(false), 140);
       }
     }
 
@@ -615,7 +735,7 @@
       const badge = document.getElementById("syncStatus");
       badge.textContent = "Searching " + q + "...";
       const player = await fetchFullPlayerEverything(q);
-      badge.textContent = "Live Sync (" + PLAYER_MAP.size + " Players)";
+      badge.textContent = "Live Sync (" + PLAYER_MAP.size.toLocaleString() + " Players)";
       render();
       if (player && openModalIfFound) {
         openPlayerModal(player.name);
@@ -676,7 +796,7 @@
       const src1 = ["https:", "", "vzge.me", "face", size, id + ".png"].join("/");
       const src2 = ["https:", "", "mc-heads.net", "avatar", u, size].join("/");
       const src3 = ["https:", "", "minotar.net", "helm", u, size + ".png"].join("/");
-      return `<img class="${cls}" src="${src1}" alt="${player.name}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
+      return `<img class="${cls}" loading="lazy" src="${src1}" alt="${player.name}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
     }
 
     function renderBodyImg(player, size, cls) {
@@ -703,10 +823,12 @@
     function render() {
       const content = document.getElementById("content");
       const allRanked = getRankedAll();
-      const list = getFilteredPlayers(allRanked);
+      const filtered = getFilteredPlayers(allRanked);
+      const q = document.getElementById("searchInput").value.trim();
 
       if (activeTab === "Overall") {
-        const rows = list.map(p => {
+        const visible = q ? filtered : filtered.slice(0, displayLimit);
+        const rows = visible.map(p => {
           const title = getCombatTitle(p.points);
           const rankCls = p.overallRank <= 3 ? `rank-${p.overallRank}` : "";
 
@@ -738,7 +860,7 @@
               </div>
             </td>
             <td><span class="region reg-${p.region}">${p.region}</span></td>
-            <td><div class="tiers-row">${badges || '<span style="color:var(--muted)">Loading tiers...</span>'}</div></td>
+            <td><div class="tiers-row">${badges || '<span style="color:var(--muted)">Click to load full tiers</span>'}</div></td>
           </tr>`;
         }).join("");
 
@@ -754,10 +876,14 @@
             </thead>
             <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">No cached match yet — press Enter or click Search to look up any MCTiers player live.</td></tr>'}</tbody>
           </table>
+        </div>
+        <div class="load-more-wrap">
+          ${visible.length < filtered.length ? `<button class="load-more-btn" onclick="showMoreRows()">Show More (${visible.length} of ${filtered.length.toLocaleString()} shown)</button>` : ""}
+          <button class="load-more-btn" onclick="loadMoreOverall()">Fetch 500 More From MCTiers (${PLAYER_MAP.size.toLocaleString()} Total)</button>
         </div>`;
       } else {
         const cols = [1, 2, 3, 4, 5].map(tierNum => {
-          const inTier = list.filter(p => {
+          const inTier = filtered.filter(p => {
             const t = p.tiers[activeTab];
             return t && !t.startsWith("R") && t.endsWith(String(tierNum));
           });
@@ -779,7 +905,7 @@
                 </div>
               </div>`;
             }).join("");
-            return `<div class="sub-divider">${label}</div>${rows}`;
+            return `<div class="sub-divider">${label} (${arr.length})</div>${rows}`;
           };
 
           const body = (renderSubGroup(`High Tier ${tierNum}`, highPlayers) + renderSubGroup(`Low Tier ${tierNum}`, lowPlayers))
@@ -793,6 +919,13 @@
 
         content.innerHTML = `<div class="kit-grid">${cols}</div>`;
       }
+    }
+
+    function copyText(txt, btnEl) {
+      navigator.clipboard.writeText(txt);
+      const old = btnEl.textContent;
+      btnEl.textContent = "Copied!";
+      setTimeout(() => { btnEl.textContent = old; }, 1200);
     }
 
     async function openPlayerModal(playerName) {
@@ -809,10 +942,13 @@
       const modeBoxes = MODES.slice(1).map(m => {
         const cur = p.tiers[m] || "—";
         const pk = (p.peak && p.peak[m]) ? p.peak[m] : cur.replace(/^R/, "");
+        const pts = getTierPoints(p.tiers[m]);
+        const dt = (p.attained && p.attained[m]) ? p.attained[m] : null;
         return `<div class="modal-tier-box">
           <div>
-            <div style="color:var(--muted);font-size:0.72rem;font-weight:700;">${m}</div>
-            <div style="font-size:0.68rem;color:var(--muted);">Peak: <strong class="${pk}">${pk}</strong></div>
+            <div style="color:var(--text);font-size:0.78rem;font-weight:800;">${m}</div>
+            <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;">Peak: <strong class="${pk}">${pk}</strong>${pts ? ` • +${pts} pts` : ""}</div>
+            ${dt ? `<div style="font-size:0.65rem;color:var(--muted);margin-top:2px;">Tested: ${dt}</div>` : ""}
           </div>
           <span class="sub-tag ${cur}" style="font-size:0.84rem;">${cur}</span>
         </div>`;
@@ -823,20 +959,24 @@
           <div class="modal-player">
             ${renderBodyImg(p, 160, "modal-body-render")}
             <div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <h2 style="font-size:1.35rem;">${p.name}</h2>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 style="font-size:1.4rem;">${p.name}</h2>
                 <span class="region reg-${p.region}">${p.region}</span>
+                ${p.discord ? `<span style="font-size:0.75rem;color:#a5b4fc;background:rgba(88,101,242,0.18);padding:2px 8px;border-radius:6px;font-weight:700;">@${p.discord}</span>` : ""}
               </div>
               <div class="p-meta" style="margin-top:6px;">
                 <span class="title-badge ${title.cls}">${title.label}</span>
                 <span style="color:var(--muted);font-weight:700;">#${p.overallRank} Overall • ${p.points} pts</span>
               </div>
-              <a class="namemc-btn" href="${nameMcUrl(p.name)}" target="_blank">View Skin & History on NameMC ↗</a>
+              <div class="modal-actions">
+                <a class="namemc-btn" href="${nameMcUrl(p.name)}" target="_blank">NameMC Profile ↗</a>
+                ${p.uuid ? `<button class="uuid-btn" onclick="copyText('${p.uuid}', this)">Copy UUID</button>` : ""}
+              </div>
             </div>
           </div>
           <button class="close-btn" onclick="forceCloseModal()">✕</button>
         </div>
-        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);font-weight:800;">Gamemode Tiers</div>
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);font-weight:800;">All Gamemode Rankings & History</div>
         <div class="modal-grid">${modeBoxes}</div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
