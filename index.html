@@ -33,6 +33,15 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.35rem; letter-spacing: 0.5px; cursor: pointer; }
     .brand span { color: var(--accent); }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
     .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .search-box, .region-select {
       background: var(--bg);
@@ -290,7 +299,10 @@
 <body>
 
   <nav>
-    <div class="brand" onclick="setTab('Overall')">⚡ <span>INSTA</span>TIERS</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand" onclick="setTab('Overall')">⚡ <span>INSTA</span>TIERS</div>
+      <span class="status-pill" id="syncStatus">Syncing MCTiers Top 100...</span>
+    </div>
     <div class="nav-right">
       <input class="search-box" id="searchInput" type="text" placeholder="Search IGN..." oninput="render()" />
       <select class="region-select" id="regionFilter" onchange="render()">
@@ -318,6 +330,29 @@
 
   <script>
     const MODES = ["Overall", "Vanilla", "UHC", "Pot", "NethPot", "SMP", "Sword", "Axe", "Mace", "Spear"];
+    const SLUG_TO_MODE = {
+      vanilla: "Vanilla",
+      uhc: "UHC",
+      pot: "Pot",
+      nethop: "NethPot",
+      neth_pot: "NethPot",
+      smp: "SMP",
+      sword: "Sword",
+      axe: "Axe",
+      mace: "Mace",
+      spear: "Spear"
+    };
+    const MODE_TO_SLUG = {
+      Vanilla: "vanilla",
+      UHC: "uhc",
+      Pot: "pot",
+      NethPot: "nethop",
+      SMP: "smp",
+      Sword: "sword",
+      Axe: "axe",
+      Mace: "mace",
+      Spear: "spear"
+    };
 
     const POINTS = {
       HT1: 60, RHT1: 60,
@@ -332,7 +367,18 @@
       LT5: 1
     };
 
-    const PLAYERS = [
+    // YOUR CUSTOM INSTATIERS PLAYERS (Always included & overrides duplicate IGNs)
+    const CUSTOM_PLAYERS = [
+      {
+        name: "mariouh",
+        region: "NA",
+        tiers: { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" },
+        peak:  { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" }
+      }
+    ];
+
+    // Built-in Top MCTiers fallback if live API is rate-limited or offline
+    const FALLBACK_PLAYERS = [
       {
         name: "ItzRealMe",
         region: "NA",
@@ -352,14 +398,148 @@
         peak:  { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "LT2" }
       },
       {
-        name: "mariouh",
+        name: "janekv",
+        region: "EU",
+        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "LT1", NethPot: "HT1", SMP: "LT1", Sword: "LT1", Axe: "LT2", Mace: "LT2" },
+        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "LT1", NethPot: "HT1", SMP: "LT1", Sword: "LT1", Axe: "LT2", Mace: "LT2" }
+      },
+      {
+        name: "Kylaz",
+        region: "EU",
+        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "HT1", Axe: "LT1", Mace: "LT2" },
+        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "HT1", NethPot: "HT2", SMP: "LT2", Sword: "HT1", Axe: "LT1", Mace: "LT2" }
+      },
+      {
+        name: "BlvckWlf",
         region: "NA",
-        tiers: { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" },
-        peak:  { Vanilla: "LT3", UHC: "HT2", Pot: "LT3", NethPot: "LT3", SMP: "HT3", Sword: "HT3", Axe: "LT3", Mace: "LT2", Spear: "LT3" }
+        tiers: { Vanilla: "LT2", UHC: "LT1", Pot: "LT2", NethPot: "LT1", SMP: "HT2", Sword: "LT2", Axe: "HT1", Mace: "LT2" },
+        peak:  { Vanilla: "LT2", UHC: "LT1", Pot: "LT2", NethPot: "LT1", SMP: "HT2", Sword: "LT2", Axe: "HT1", Mace: "LT2" }
+      },
+      {
+        name: "Lurrn",
+        region: "NA",
+        tiers: { Vanilla: "LT1", UHC: "LT2", Pot: "LT2", NethPot: "LT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "HT1" },
+        peak:  { Vanilla: "LT1", UHC: "LT2", Pot: "LT2", NethPot: "LT2", SMP: "LT2", Sword: "LT2", Axe: "LT2", Mace: "HT1" }
+      },
+      {
+        name: "Marlowww",
+        region: "NA",
+        tiers: { Vanilla: "RHT1", UHC: "RHT1", Pot: "RHT1", NethPot: "RHT1", SMP: "RHT1", Sword: "RHT1", Axe: "RHT1", Mace: "RHT1" },
+        peak:  { Vanilla: "HT1", UHC: "HT1", Pot: "HT1", NethPot: "HT1", SMP: "HT1", Sword: "HT1", Axe: "HT1", Mace: "HT1" }
       }
     ];
 
+    let PLAYERS = [...CUSTOM_PLAYERS, ...FALLBACK_PLAYERS];
     let activeTab = "Overall";
+    const activeKitCache = {};
+
+    function formatApiTier(entry) {
+      if (!entry || !entry.tier) return null;
+      const prefix = entry.pos === 0 ? "HT" : "LT";
+      return (entry.retired ? "R" : "") + prefix + entry.tier;
+    }
+
+    function formatApiPeak(entry) {
+      if (!entry) return null;
+      const t = entry.peak_tier || entry.tier;
+      const p = entry.peak_pos !== null && entry.peak_pos !== undefined ? entry.peak_pos : entry.pos;
+      if (!t) return null;
+      return (p === 0 ? "HT" : "LT") + t;
+    }
+
+    function normalizeApiPlayer(raw) {
+      const tiers = {};
+      const peak = {};
+      if (raw.rankings) {
+        for (const [slug, obj] of Object.entries(raw.rankings)) {
+          const modeName = SLUG_TO_MODE[slug.toLowerCase()];
+          if (!modeName) continue;
+          const cur = formatApiTier(obj);
+          const pk = formatApiPeak(obj);
+          if (cur) tiers[modeName] = cur;
+          if (pk) peak[modeName] = pk;
+        }
+      }
+      return {
+        uuid: raw.uuid || null,
+        name: raw.name,
+        region: raw.region || "NA",
+        apiPoints: typeof raw.points === "number" ? raw.points : null,
+        tiers,
+        peak
+      };
+    }
+
+    function mergeWithCustom(apiList) {
+      const customMap = new Map(CUSTOM_PLAYERS.map(p => [p.name.toLowerCase(), p]));
+      const merged = [...CUSTOM_PLAYERS];
+      for (const p of apiList) {
+        if (!customMap.has(p.name.toLowerCase())) {
+          merged.push(p);
+        }
+      }
+      return merged;
+    }
+
+    // Fetch live Top 100 from MCTiers v2 API (2 pages of 50)
+    async function loadTop100FromMCTiers() {
+      const badge = document.getElementById("syncStatus");
+      try {
+        const base = ["https:", "", "mctiers.net", "api", "v2", "mode", "overall"].join("/");
+        const [r1, r2] = await Promise.all([
+          fetch(base + "?count=50&from=0"),
+          fetch(base + "?count=50&from=50")
+        ]);
+        if (!r1.ok) throw new Error("API error");
+        const d1 = await r1.json();
+        const d2 = r2.ok ? await r2.json() : [];
+        const combined = [...(Array.isArray(d1) ? d1 : []), ...(Array.isArray(d2) ? d2 : [])];
+        if (combined.length > 0) {
+          PLAYERS = mergeWithCustom(combined.map(normalizeApiPlayer));
+          badge.textContent = "Live MCTiers Top " + combined.length + " + Custom";
+          badge.style.color = "#6ee7b7";
+          badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+          render();
+          return;
+        }
+      } catch (e) {
+        // Fallback already loaded
+      }
+      badge.textContent = "Offline Roster (" + PLAYERS.length + " Players)";
+    }
+
+    // Fetch active top players for a specific gamemode (excludes retired tiers automatically)
+    async function loadActiveModeLeaderboard(modeName) {
+      if (activeKitCache[modeName]) return;
+      const slug = MODE_TO_SLUG[modeName];
+      if (!slug) return;
+      try {
+        const url = ["https:", "", "mctiers.net", "api", "v2", "mode", slug].join("/") + "?count=25&from=0";
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        // v2 /mode/{gamemode} returns object keyed by tier "1".."5" of active (non-retired) players
+        const list = [];
+        for (const [tierKey, arr] of Object.entries(data || {})) {
+          if (!Array.isArray(arr)) continue;
+          for (const item of arr) {
+            if (item.retired) continue;
+            const code = (item.pos === 0 ? "HT" : "LT") + tierKey;
+            list.push({
+              uuid: item.uuid || null,
+              name: item.name,
+              region: item.region || "NA",
+              tiers: { [modeName]: code },
+              peak: { [modeName]: code }
+            });
+          }
+        }
+        if (list.length > 0) {
+          activeKitCache[modeName] = list;
+          if (activeTab === modeName) render();
+        }
+      } catch (e) {}
+    }
 
     function getTierPoints(t) {
       if (!t) return 0;
@@ -367,6 +547,7 @@
     }
 
     function calcTotalPoints(p) {
+      if (typeof p.apiPoints === "number" && p.apiPoints > 0) return p.apiPoints;
       return Object.values(p.tiers).reduce((sum, t) => sum + getTierPoints(t), 0);
     }
 
@@ -393,10 +574,10 @@
       });
     }
 
-    function getFilteredPlayers() {
+    function getFilteredPlayers(sourceList) {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const reg = document.getElementById("regionFilter").value;
-      return getRankedAll().filter(p => {
+      return sourceList.filter(p => {
         const matchName = p.name.toLowerCase().includes(q);
         const matchReg = reg === "ALL" || p.region === reg;
         return matchName && matchReg;
@@ -407,22 +588,22 @@
       return ["https:", "", "namemc.com", "profile", encodeURIComponent(username)].join("/");
     }
 
-    // Multi-mirror live skin head renderer (Visage -> MCHeads -> Minotar fallback)
-    function renderHeadImg(username, size, cls) {
-      const u = encodeURIComponent(username);
-      const src1 = ["https:", "", "vzge.me", "face", size, u + ".png"].join("/");
+    function renderHeadImg(player, size, cls) {
+      const id = encodeURIComponent(player.uuid || player.name);
+      const u = encodeURIComponent(player.name);
+      const src1 = ["https:", "", "vzge.me", "face", size, id + ".png"].join("/");
       const src2 = ["https:", "", "mc-heads.net", "avatar", u, size].join("/");
       const src3 = ["https:", "", "minotar.net", "helm", u, size + ".png"].join("/");
-      return `<img class="${cls}" src="${src1}" alt="${username}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
+      return `<img class="${cls}" src="${src1}" alt="${player.name}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
     }
 
-    // Multi-mirror 3D full-body skin renderer
-    function renderBodyImg(username, size, cls) {
-      const u = encodeURIComponent(username);
-      const src1 = ["https:", "", "vzge.me", "full", size, u + ".png"].join("/");
+    function renderBodyImg(player, size, cls) {
+      const id = encodeURIComponent(player.uuid || player.name);
+      const u = encodeURIComponent(player.name);
+      const src1 = ["https:", "", "vzge.me", "full", size, id + ".png"].join("/");
       const src2 = ["https:", "", "mc-heads.net", "body", u, size].join("/");
       const src3 = ["https:", "", "minotar.net", "armor", "body", u, size + ".png"].join("/");
-      return `<img class="${cls}" src="${src1}" alt="${username}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
+      return `<img class="${cls}" src="${src1}" alt="${player.name}" onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='${src2}';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='${src3}';}" />`;
     }
 
     function renderTabs() {
@@ -434,14 +615,15 @@
     function setTab(m) {
       activeTab = m;
       renderTabs();
+      if (m !== "Overall") loadActiveModeLeaderboard(m);
       render();
     }
 
     function render() {
       const content = document.getElementById("content");
-      const list = getFilteredPlayers();
 
       if (activeTab === "Overall") {
+        const list = getFilteredPlayers(getRankedAll());
         const rows = list.map(p => {
           const title = getCombatTitle(p.points);
           const rankCls = p.overallRank <= 3 ? `rank-${p.overallRank}` : "";
@@ -460,7 +642,7 @@
             <td class="rank-num ${rankCls}">#${p.overallRank}</td>
             <td>
               <div class="player-cell">
-                ${renderHeadImg(p.name, 64, "skin-head")}
+                ${renderHeadImg(p, 64, "skin-head")}
                 <div>
                   <div class="name-line">
                     <span class="p-name">${p.name}</span>
@@ -492,10 +674,32 @@
           </table>
         </div>`;
       } else {
+        // Combine live active mode leaderboard + overall players, strictly EXCLUDING retired tiers (RHT/RLT)
+        const cachedModeList = activeKitCache[activeTab] || [];
+        const mergedPool = new Map();
+        for (const p of PLAYERS) mergedPool.set(p.name.toLowerCase(), p);
+        for (const p of cachedModeList) {
+          const key = p.name.toLowerCase();
+          if (!mergedPool.has(key)) {
+            mergedPool.set(key, p);
+          } else {
+            const existing = mergedPool.get(key);
+            if (!existing.tiers[activeTab]) {
+              existing.tiers[activeTab] = p.tiers[activeTab];
+            }
+          }
+        }
+
+        const list = getFilteredPlayers(Array.from(mergedPool.values()));
+
         const cols = [1, 2, 3, 4, 5].map(tierNum => {
-          const inTier = list.filter(p => p.tiers[activeTab] && p.tiers[activeTab].endsWith(String(tierNum)));
-          const highPlayers = inTier.filter(p => p.tiers[activeTab].includes("HT"));
-          const lowPlayers  = inTier.filter(p => p.tiers[activeTab].includes("LT"));
+          // Only include players whose tier in this mode is ACTIVE (does NOT start with "R")
+          const inTier = list.filter(p => {
+            const t = p.tiers[activeTab];
+            return t && !t.startsWith("R") && t.endsWith(String(tierNum));
+          });
+          const highPlayers = inTier.filter(p => p.tiers[activeTab].startsWith("HT"));
+          const lowPlayers  = inTier.filter(p => p.tiers[activeTab].startsWith("LT"));
 
           const renderSubGroup = (label, arr) => {
             if (!arr.length) return "";
@@ -503,7 +707,7 @@
               const t = p.tiers[activeTab];
               return `<div class="col-item" onclick="openPlayerModal('${p.name}')">
                 <div class="col-left">
-                  ${renderHeadImg(p.name, 32, "")}
+                  ${renderHeadImg(p, 32, "")}
                   <span>${p.name}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
@@ -529,13 +733,17 @@
     }
 
     function openPlayerModal(playerName) {
-      const p = getRankedAll().find(x => x.name === playerName);
+      let p = getRankedAll().find(x => x.name.toLowerCase() === playerName.toLowerCase());
+      if (!p && activeKitCache[activeTab]) {
+        const found = activeKitCache[activeTab].find(x => x.name.toLowerCase() === playerName.toLowerCase());
+        if (found) p = { ...found, points: calcTotalPoints(found), overallRank: "—" };
+      }
       if (!p) return;
       const title = getCombatTitle(p.points);
 
       const modeBoxes = MODES.slice(1).map(m => {
         const cur = p.tiers[m] || "—";
-        const pk = (p.peak && p.peak[m]) ? p.peak[m] : cur;
+        const pk = (p.peak && p.peak[m]) ? p.peak[m] : cur.replace(/^R/, "");
         return `<div class="modal-tier-box">
           <div>
             <div style="color:var(--muted);font-size:0.72rem;font-weight:700;">${m}</div>
@@ -548,7 +756,7 @@
       document.getElementById("modalCard").innerHTML = `
         <div class="modal-top">
           <div class="modal-player">
-            ${renderBodyImg(p.name, 160, "modal-body-render")}
+            ${renderBodyImg(p, 160, "modal-body-render")}
             <div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <h2 style="font-size:1.35rem;">${p.name}</h2>
@@ -576,7 +784,7 @@
           <button class="close-btn" onclick="forceCloseModal()">✕</button>
         </div>
         <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">
-          Overall rank is determined by total points earned across all active and retired gamemodes.
+          Overall rank includes active and retired tiers. Individual gamemode tabs only show active (non-retired) players.
         </p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
           <div>
@@ -615,6 +823,7 @@
 
     renderTabs();
     render();
+    loadTop100FromMCTiers();
   </script>
 </body>
 </html>
