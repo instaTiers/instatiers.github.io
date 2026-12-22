@@ -354,8 +354,8 @@
       {
         name: "mariouh",
         region: "NA",
-        tiers: { UHC: "LT2", Mace: "HT3", Spear: "LT3", Sword: "LT3", SMP: "HT3", Pot: "HT4" },
-        peak:  { UHC: "HT2", Mace: "HT3", Spear: "LT3", Sword: "LT3", SMP: "HT3", Pot: "HT4" }
+        tiers: { UHC: "HT2", Mace: "LT2", Spear: "LT3", Sword: "LT3", SMP: "HT3", Pot: "LT3" }, NethPot: "LT3", Axe: "HT3", Vanilla: "LT4",
+        peak:  { UHC: "HT2", Mace: "LT2", Spear: "LT3", Sword: "LT3", SMP: "HT3", Pot: "LT3" }, NethPot: "LT3", Axe: "HT3", Vanilla: "LT4",
       }
     ];
 
@@ -404,7 +404,7 @@
     }
 
     function nameMcUrl(username) {
-      return `https://namemc.com{encodeURIComponent(username)}`;
+      return `https://namemc.com`;
     }
 
     function renderTabs() {
